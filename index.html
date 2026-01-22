@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ShebaFlix - Popular Movies</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0f172a;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #e50914;
+        }
+        #movies {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        .movie {
+            background-color: #1e293b;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .movie:hover {
+            transform: scale(1.05);
+        }
+        .movie img {
+            width: 100%;
+            border-radius: 5px;
+            height: 250px;
+            object-fit: cover;
+        }
+        .movie h3 {
+            font-size: 14px;
+            margin: 10px 0 5px;
+            height: 40px;
+            overflow: hidden;
+        }
+        .movie p {
+            font-size: 12px;
+            color: #cbd5f5;
+        }
+        .nav {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            background: #e50914;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 ShebaFlix</h1>
+    <div class="nav">
+        <a href="index.html">Home</a>
+        <a href="search.html">Search</a>
+        <a href="genres.html">Genres</a>
+    </div>
+    <h2>🔥 Popular Movies</h2>
+    <div id="movies"></div>
+
+    <script>
+        const API_KEY = "d3eb4ee880c00b881f61549e55a63a42";
+        const API_URL = `https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}`;
+
+        const moviesContainer = document.getElementById("movies");
+
+        fetch(API_URL)
+            .then(response => response.json())
+            .then(data => {
+                const movies = data.results;
+
+                movies.forEach(movie => {
+                    const movieDiv = document.createElement("div");
+                    movieDiv.classList.add("movie");
+                    
+                    // Make movie clickable
+                    movieDiv.onclick = () => {
+                        window.location.href = `movie.html?id=${movie.id}`;
+                    };
+
+                    movieDiv.innerHTML = `
+                        <img src="https://image.tmdb.org/t/p/w500${movie.poster_path}" alt="${movie.title}" 
+                             onerror="this.src='https://via.placeholder.com/500x750?text=No+Image'">
+                        <h3>${movie.title}</h3>
+                        <p>⭐ ${movie.vote_average.toFixed(1)}</p>
+                        <p>📅 ${movie.release_date ? movie.release_date.substring(0,4) : 'N/A'}</p>
+                    `;
+
+                    moviesContainer.appendChild(movieDiv);
+                });
+            })
+            .catch(error => {
+                console.error("Error fetching movies:", error);
+                moviesContainer.innerHTML = "<p style='color:red; text-align:center;'>Failed to load movies. Please try again later.</p>";
+            });
+    </script>
+</body>
+</html>
